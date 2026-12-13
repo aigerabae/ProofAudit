@@ -1,0 +1,63 @@
+# Запуск всего стека одной командой:  docker compose up -d --build
+# API и Swagger: http://localhost:8000/docs
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: proofaudit
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-proofaudit}
+      POSTGRES_DB: proofaudit
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U proofaudit -d proofaudit"]
+      interval: 2s
+      retries: 30
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      retries: 30
+
+  api:
+    build: &build
+      context: ..   # папка Breakthrough/: нужна для ядра core_converter_infr2smt
+      dockerfile: proofaudit/backend/Dockerfile
+    restart: unless-stopped
+    env_file: &env
+      - path: .env
+        required: false
+    environment: &environment
+      DATABASE_URL: postgresql+asyncpg://proofaudit:${POSTGRES_PASSWORD:-proofaudit}@db:5432/proofaudit
+      REDIS_URL: redis://redis:6379/0
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}   # из .env или окружения; нужен для отчёта 2
+    depends_on: &deps
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    ports:
+      - "${API_PORT:-8000}:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 3s
+      retries: 30
+
+  worker:
+    build: *build
+    restart: unless-stopped
+    env_file: *env
+    environment: *environment
+    depends_on: *deps
+    command: ["python", "-m", "app.worker"]
+
+volumes:
+  pgdata:
+  redisdata:

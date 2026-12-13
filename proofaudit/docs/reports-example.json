@@ -1,0 +1,351 @@
+{
+ "audit_id": "<audit_id>",
+ "status": "done",
+ "summary": {
+  "total": 5,
+  "proved": 2,
+  "violated": 3,
+  "unknown": 0
+ },
+ "deterministic": {
+  "status": "done",
+  "report": {
+   "headline": "Доказано 2 из 5, нарушено 3, не удалось проверить 0",
+   "summary": {
+    "total": 5,
+    "proved": 2,
+    "violated": 3,
+    "unknown": 0
+   },
+   "executive_summary": null,
+   "coverage": {
+    "workloads": [
+     "shop/web",
+     "shop/api",
+     "shop/db",
+     "shop/admin"
+    ],
+    "network_policies": [
+     "shop/web-ingress",
+     "shop/api-ingress",
+     "shop/admin-ingress"
+    ],
+    "policies": [
+     {
+      "id": "P1",
+      "text": "База данных недоступна из интернета"
+     },
+     {
+      "id": "P2",
+      "text": "База данных доступна только от API"
+     },
+     {
+      "id": "P3",
+      "text": "Админка недоступна из интернета"
+     },
+     {
+      "id": "P4",
+      "text": "API доступен только от веб-фронтенда"
+     },
+     {
+      "id": "P5",
+      "text": "Админка (порт 9000) доступна только из подсети администраторов 10.0.99.0/24"
+     }
+    ]
+   },
+   "findings": [
+    {
+     "policy": "P1",
+     "text": "База данных недоступна из интернета",
+     "verdict": "proved",
+     "verdict_label": "✓ Доказано для всех возможных запросов",
+     "attack": null,
+     "because": [],
+     "detail": null,
+     "explanation": null,
+     "recommendation": null
+    },
+    {
+     "policy": "P2",
+     "text": "База данных доступна только от API",
+     "verdict": "violated",
+     "verdict_label": "✗ Нарушено",
+     "attack": "shop/web → shop/db:5432",
+     "because": [
+      "No ingress NetworkPolicy selects the workload"
+     ],
+     "detail": null,
+     "explanation": null,
+     "recommendation": null
+    },
+    {
+     "policy": "P3",
+     "text": "Админка недоступна из интернета",
+     "verdict": "violated",
+     "verdict_label": "✗ Нарушено",
+     "attack": "1.0.0.0 → shop/admin:9000",
+     "because": [
+      "networkpolicy shop/admin-ingress ingress[1]",
+      "service shop/admin (LoadBalancer)"
+     ],
+     "detail": null,
+     "explanation": null,
+     "recommendation": null
+    },
+    {
+     "policy": "P4",
+     "text": "API доступен только от веб-фронтенда",
+     "verdict": "proved",
+     "verdict_label": "✓ Доказано для всех возможных запросов",
+     "attack": null,
+     "because": [],
+     "detail": null,
+     "explanation": null,
+     "recommendation": null
+    },
+    {
+     "policy": "P5",
+     "text": "Админка (порт 9000) доступна только из подсети администраторов 10.0.99.0/24",
+     "verdict": "violated",
+     "verdict_label": "✗ Нарушено",
+     "attack": "1.0.0.0 → shop/admin:9000",
+     "because": [
+      "networkpolicy shop/admin-ingress ingress[1]",
+      "service shop/admin (LoadBalancer)"
+     ],
+     "detail": null,
+     "explanation": null,
+     "recommendation": null
+    }
+   ],
+   "graph": {
+    "nodes": [
+     {
+      "id": "internet",
+      "kind": "internet"
+     },
+     {
+      "id": "shop/web",
+      "kind": "workload"
+     },
+     {
+      "id": "shop/api",
+      "kind": "workload"
+     },
+     {
+      "id": "shop/db",
+      "kind": "workload"
+     },
+     {
+      "id": "shop/admin",
+      "kind": "workload"
+     }
+    ],
+    "edges": [
+     {
+      "from": "internet",
+      "to": "shop/web",
+      "example_port": 8080
+     },
+     {
+      "from": "shop/web",
+      "to": "shop/api",
+      "example_port": 3000
+     },
+     {
+      "from": "shop/web",
+      "to": "shop/db",
+      "example_port": 5432
+     },
+     {
+      "from": "shop/api",
+      "to": "shop/db",
+      "example_port": 5432
+     },
+     {
+      "from": "shop/admin",
+      "to": "shop/db",
+      "example_port": 5432
+     },
+     {
+      "from": "internet",
+      "to": "shop/admin",
+      "example_port": 9000
+     }
+    ],
+    "unknown_edges": [
+     {
+      "from": "shop/db",
+      "to": "shop/db",
+      "detail": "shop/db: a second replica could be a source"
+     }
+    ]
+   },
+   "out_of_scope": [
+    "Загруженные манифесты совпадают с тем, что реально развёрнуто.",
+    "В кластере установлен сетевой плагин, который применяет NetworkPolicy.",
+    "Для LoadBalancer/NodePort сохраняется исходный IP клиента (externalTrafficPolicy: Local).",
+    "Не проверяются: исходящий трафик, Ingress-контроллеры, уязвимости в самом ПО, украденные учётные данные."
+   ],
+   "method": "Детерминированный парсер превращает манифесты в модель сети; политики формулируются шаблонами или своими словами и подтверждаются человеком; Z3 проверяет каждую политику для всех 2^32 адресов и всех портов и либо доказывает её, либо выдаёт конкретный пример атаки.",
+   "markdown": "# Отчёт ProofAudit\n\n**Доказано 2 из 5, нарушено 3, не удалось проверить 0.**\n\n## Находки\n\n| Политика | Вердикт | Пример атаки | Через что |\n| --- | --- | --- | --- |\n| P1: База данных недоступна из интернета | ✓ Доказано для всех возможных запросов | — | — |\n| P2: База данных доступна только от API | ✗ Нарушено | shop/web → shop/db:5432 | No ingress NetworkPolicy selects the workload |\n| P3: Админка недоступна из интернета | ✗ Нарушено | 1.0.0.0 → shop/admin:9000 | networkpolicy shop/admin-ingress ingress[1]; service shop/admin (LoadBalancer) |\n| P4: API доступен только от веб-фронтенда | ✓ Доказано для всех возможных запросов | — | — |\n| P5: Админка (порт 9000) доступна только из подсети администраторов 10.0.99.0/24 | ✗ Нарушено | 1.0.0.0 → shop/admin:9000 | networkpolicy shop/admin-ingress ingress[1]; service shop/admin (LoadBalancer) |\n\n## Схема доступа (рёбра, найденные Z3)\n\n- internet → shop/web:8080\n- shop/web → shop/api:3000\n- shop/web → shop/db:5432\n- shop/api → shop/db:5432\n- shop/admin → shop/db:5432\n- internet → shop/admin:9000\n\n## Что не входит в аудит\n\n- Загруженные манифесты совпадают с тем, что реально развёрнуто.\n- В кластере установлен сетевой плагин, который применяет NetworkPolicy.\n- Для LoadBalancer/NodePort сохраняется исходный IP клиента (externalTrafficPolicy: Local).\n- Не проверяются: исходящий трафик, Ingress-контроллеры, уязвимости в самом ПО, украденные учётные данные.\n\n## Метод\n\nДетерминированный парсер превращает манифесты в модель сети; политики формулируются шаблонами или своими словами и подтверждаются человеком; Z3 проверяет каждую политику для всех 2^32 адресов и всех портов и либо доказывает её, либо выдаёт конкретный пример атаки.\n",
+   "generator": "template (без Claude)"
+  },
+  "error": null
+ },
+ "claude": {
+  "status": "done",
+  "analysis": {
+   "generator": "claude",
+   "model": "claude-opus-5-5",
+   "summary": {
+    "total": 5,
+    "proved": 2,
+    "violated": 3,
+    "unknown": 0
+   },
+   "headline": "Админка shop/admin открыта всему интернету на порту 9000, а базу shop/db может вызвать любой под, а не только API.",
+   "risk_level": "critical",
+   "executive_summary": "Панель администратора доступна из интернета любому адресу: лишнее правило в NetworkPolicy разрешает весь трафик, а сервис типа LoadBalancer публикует её наружу. Это прямой путь к захвату управления магазином. Кроме того, база данных не защищена сетевой политикой: к ней подключаются веб-фронтенд и админка, хотя должен только API. Оба исправления — правка нескольких строк в манифестах, их стоит выкатить сегодня.",
+   "findings": [
+    {
+     "policy": "P3",
+     "severity": "critical",
+     "title": "Админка доступна из интернета",
+     "what_happens": "Произвольный адрес в интернете (например, 1.0.0.0) через внешний балансировщик сервиса shop/admin (порт 80 → targetPort 9000) достигает пода shop/admin на порту 9000. Пример решателя относится к любому внешнему адресу.",
+     "why": "Второе правило ingress[1] в NetworkPolicy shop/admin-ingress разрешает источник ipBlock 0.0.0.0/0 на порт 9000. Сервис shop/admin имеет тип LoadBalancer и выставляет админку наружу.",
+     "business_impact": "Любой человек из интернета может открыть панель администратора, подбирать пароли или эксплуатировать уязвимости. Возможен захват управления магазином, утечка данных клиентов и заказов.",
+     "fix": "Удалить правило ingress[1] (0.0.0.0/0) из shop/admin-ingress и оставить только 10.0.99.0/24. Дополнительно ограничить балансировщик через loadBalancerSourceRanges или перевести сервис admin в ClusterIP и давать доступ через VPN.",
+     "fix_yaml": "apiVersion: networking.k8s.io/v1\nkind: NetworkPolicy\nmetadata:\n  name: admin-ingress\n  namespace: shop\nspec:\n  podSelector:\n    matchLabels:\n      app: admin\n  policyTypes:\n  - Ingress\n  ingress:\n  - from:\n    - ipBlock:\n        cidr: 10.0.99.0/24\n    ports:\n    - protocol: TCP\n      port: 9000\n---\napiVersion: v1\nkind: Service\nmetadata:\n  name: admin\n  namespace: shop\nspec:\n  type: LoadBalancer\n  externalTrafficPolicy: Local\n  loadBalancerSourceRanges:\n  - 10.0.99.0/24\n  selector:\n    app: admin\n  ports:\n  - port: 80\n    targetPort: 9000",
+     "source": "claude",
+     "verdict": "violated",
+     "text": "Админка недоступна из интернета",
+     "counterexample": {
+      "source": "1.0.0.0",
+      "external": true,
+      "target": "shop/admin",
+      "port": 9000
+     },
+     "because": [
+      "networkpolicy shop/admin-ingress ingress[1]",
+      "service shop/admin (LoadBalancer)"
+     ],
+     "detail": null
+    },
+    {
+     "policy": "P5",
+     "severity": "critical",
+     "title": "Порт 9000 админки открыт не только подсети администраторов",
+     "what_happens": "Внешний адрес 1.0.0.0 (как и любой адрес вне 10.0.99.0/24) подключается к shop/admin на порт 9000, хотя доступ должен быть только из 10.0.99.0/24.",
+     "why": "Та же причина, что и в P3: правило shop/admin-ingress ingress[1] с ipBlock 0.0.0.0/0 перекрывает корректное правило ingress[0] для 10.0.99.0/24 (правила NetworkPolicy складываются по ИЛИ). Сервис shop/admin (LoadBalancer) пропускает этот трафик снаружи.",
+     "business_impact": "Ограничение «только для администраторов» фактически не действует: админка доступна и из интернета, и из любой внутренней сети.",
+     "fix": "Тот же фикс, что для P3: удалить ingress[1] из shop/admin-ingress, оставить источник 10.0.99.0/24 на порт 9000 и добавить loadBalancerSourceRanges для сервиса admin.",
+     "fix_yaml": "apiVersion: networking.k8s.io/v1\nkind: NetworkPolicy\nmetadata:\n  name: admin-ingress\n  namespace: shop\nspec:\n  podSelector:\n    matchLabels:\n      app: admin\n  policyTypes:\n  - Ingress\n  ingress:\n  - from:\n    - ipBlock:\n        cidr: 10.0.99.0/24\n    ports:\n    - protocol: TCP\n      port: 9000",
+     "source": "claude",
+     "verdict": "violated",
+     "text": "Админка (порт 9000) доступна только из подсети администраторов 10.0.99.0/24",
+     "counterexample": {
+      "source": "1.0.0.0",
+      "external": true,
+      "target": "shop/admin",
+      "port": 9000
+     },
+     "because": [
+      "networkpolicy shop/admin-ingress ingress[1]",
+      "service shop/admin (LoadBalancer)"
+     ],
+     "detail": null
+    },
+    {
+     "policy": "P2",
+     "severity": "high",
+     "title": "База данных принимает подключения не только от API",
+     "what_happens": "Под shop/web подключается к shop/db на порт 5432. Аналогично в граф попал путь shop/admin → shop/db на порт 5432. Если веб-фронтенд или админка взломаны, атакующий сразу получает сетевой доступ к PostgreSQL.",
+     "why": "На поды app: db не действует ни одна ingress NetworkPolicy, поэтому Kubernetes по умолчанию разрешает им любой входящий трафик внутри кластера.",
+     "business_impact": "Компрометация публичного фронтенда или админки даёт прямой путь к базе с данными клиентов. Изоляция уровня API не работает.",
+     "fix": "Добавить NetworkPolicy db-ingress, разрешающую на поды app: db только трафик от подов app: api на порт 5432. Если у PostgreSQL есть реплики, которым нужна связь друг с другом, добавьте отдельное правило from podSelector app: db: ядро отметило связь shop/db → shop/db как непроверяемую.",
+     "fix_yaml": "apiVersion: networking.k8s.io/v1\nkind: NetworkPolicy\nmetadata:\n  name: db-ingress\n  namespace: shop\nspec:\n  podSelector:\n    matchLabels:\n      app: db\n  policyTypes:\n  - Ingress\n  ingress:\n  - from:\n    - podSelector:\n        matchLabels:\n          app: api\n    ports:\n    - protocol: TCP\n      port: 5432",
+     "source": "claude",
+     "verdict": "violated",
+     "text": "База данных доступна только от API",
+     "counterexample": {
+      "source": "shop/web",
+      "external": false,
+      "target": "shop/db",
+      "port": 5432
+     },
+     "because": [
+      "No ingress NetworkPolicy selects the workload"
+     ],
+     "detail": null
+    }
+   ],
+   "proved": [
+    {
+     "policy": "P1",
+     "meaning": "Ни один адрес из интернета не может достучаться до базы shop/db ни на каком порту: сервис db имеет тип ClusterIP и наружу не публикуется. Гарантия держится только на типе сервиса, NetworkPolicy у базы нет, поэтому фикс P2 сделает её надёжнее.",
+     "text": "База данных недоступна из интернета"
+    },
+    {
+     "policy": "P4",
+     "meaning": "API shop/api принимает трафик только от веб-фронтенда shop/web: NetworkPolicy api-ingress пропускает лишь поды app: web на порт 3000, интернет и другие поды отсечены.",
+     "text": "API доступен только от веб-фронтенда"
+    }
+   ],
+   "patterns": [
+    "P3 и P5 вызваны одним правилом: shop/admin-ingress ingress[1] с ipBlock 0.0.0.0/0 в сочетании с LoadBalancer-сервисом shop/admin. Удаление этого правила закрывает оба нарушения.",
+    "В namespace shop нет default-deny политики, поэтому любой под без своей NetworkPolicy (как shop/db) открыт всем подам кластера."
+   ],
+   "priorities": [
+    {
+     "action": "Удалить правило ingress[1] (0.0.0.0/0) из NetworkPolicy shop/admin-ingress",
+     "closes": [
+      "P3",
+      "P5"
+     ],
+     "effort": "minutes",
+     "order": 1
+    },
+    {
+     "action": "Ограничить сервис shop/admin через loadBalancerSourceRanges 10.0.99.0/24 или перевести его в ClusterIP с доступом через VPN",
+     "closes": [
+      "P3",
+      "P5"
+     ],
+     "effort": "minutes",
+     "order": 2
+    },
+    {
+     "action": "Добавить NetworkPolicy db-ingress: на app: db только от app: api на порт 5432",
+     "closes": [
+      "P2"
+     ],
+     "effort": "minutes",
+     "order": 3
+    },
+    {
+     "action": "Ввести default-deny ingress для namespace shop и перезапустить аудит",
+     "closes": [],
+     "effort": "hours",
+     "order": 4
+    }
+   ],
+   "usage": {
+    "input_tokens": 5645,
+    "output_tokens": 3389
+   },
+   "consistency": {
+    "ok": true,
+    "checked": "вердикты, id политик, итоги, IP/CIDR и порты в тексте сверены с ядром",
+    "issues": []
+   },
+   "markdown": "# Аналитика ProofAudit (Claude)\n\n**Админка shop/admin открыта всему интернету на порту 9000, а базу shop/db может вызвать любой под, а не только API.**\n\nУровень риска: **критический**. Итоги ядра: доказано 2 из 5, нарушено 3, не удалось проверить 0.\n\nПанель администратора доступна из интернета любому адресу: лишнее правило в NetworkPolicy разрешает весь трафик, а сервис типа LoadBalancer публикует её наружу. Это прямой путь к захвату управления магазином. Кроме того, база данных не защищена сетевой политикой: к ней подключаются веб-фронтенд и админка, хотя должен только API. Оба исправления — правка нескольких строк в манифестах, их стоит выкатить сегодня.\n\n## Что нарушено и как исправить\n\n### P3: Админка доступна из интернета (critical)\n\nПример атаки от Z3: `1.0.0.0 → shop/admin:9000`\n\n**Что происходит.** Произвольный адрес в интернете (например, 1.0.0.0) через внешний балансировщик сервиса shop/admin (порт 80 → targetPort 9000) достигает пода shop/admin на порту 9000. Пример решателя относится к любому внешнему адресу.\n\n**Почему.** Второе правило ingress[1] в NetworkPolicy shop/admin-ingress разрешает источник ipBlock 0.0.0.0/0 на порт 9000. Сервис shop/admin имеет тип LoadBalancer и выставляет админку наружу.\n\n**Чем грозит.** Любой человек из интернета может открыть панель администратора, подбирать пароли или эксплуатировать уязвимости. Возможен захват управления магазином, утечка данных клиентов и заказов.\n\n**Что сделать.** Удалить правило ingress[1] (0.0.0.0/0) из shop/admin-ingress и оставить только 10.0.99.0/24. Дополнительно ограничить балансировщик через loadBalancerSourceRanges или перевести сервис admin в ClusterIP и давать доступ через VPN.\n\n```yaml\napiVersion: networking.k8s.io/v1\nkind: NetworkPolicy\nmetadata:\n  name: admin-ingress\n  namespace: shop\nspec:\n  podSelector:\n    matchLabels:\n      app: admin\n  policyTypes:\n  - Ingress\n  ingress:\n  - from:\n    - ipBlock:\n        cidr: 10.0.99.0/24\n    ports:\n    - protocol: TCP\n      port: 9000\n---\napiVersion: v1\nkind: Service\nmetadata:\n  name: admin\n  namespace: shop\nspec:\n  type: LoadBalancer\n  externalTrafficPolicy: Local\n  loadBalancerSourceRanges:\n  - 10.0.99.0/24\n  selector:\n    app: admin\n  ports:\n  - port: 80\n    targetPort: 9000\n```\n\n### P5: Порт 9000 админки открыт не только подсети администраторов (critical)\n\nПример атаки от Z3: `1.0.0.0 → shop/admin:9000`\n\n**Что происходит.** Внешний адрес 1.0.0.0 (как и любой адрес вне 10.0.99.0/24) подключается к shop/admin на порт 9000, хотя доступ должен быть только из 10.0.99.0/24.\n\n**Почему.** Та же причина, что и в P3: правило shop/admin-ingress ingress[1] с ipBlock 0.0.0.0/0 перекрывает корректное правило ingress[0] для 10.0.99.0/24 (правила NetworkPolicy складываются по ИЛИ). Сервис shop/admin (LoadBalancer) пропускает этот трафик снаружи.\n\n**Чем грозит.** Ограничение «только для администраторов» фактически не действует: админка доступна и из интернета, и из любой внутренней сети.\n\n**Что сделать.** Тот же фикс, что для P3: удалить ingress[1] из shop/admin-ingress, оставить источник 10.0.99.0/24 на порт 9000 и добавить loadBalancerSourceRanges для сервиса admin.\n\n```yaml\napiVersion: networking.k8s.io/v1\nkind: NetworkPolicy\nmetadata:\n  name: admin-ingress\n  namespace: shop\nspec:\n  podSelector:\n    matchLabels:\n      app: admin\n  policyTypes:\n  - Ingress\n  ingress:\n  - from:\n    - ipBlock:\n        cidr: 10.0.99.0/24\n    ports:\n    - protocol: TCP\n      port: 9000\n```\n\n### P2: База данных принимает подключения не только от API (high)\n\nПример атаки от Z3: `shop/web → shop/db:5432`\n\n**Что происходит.** Под shop/web подключается к shop/db на порт 5432. Аналогично в граф попал путь shop/admin → shop/db на порт 5432. Если веб-фронтенд или админка взломаны, атакующий сразу получает сетевой доступ к PostgreSQL.\n\n**Почему.** На поды app: db не действует ни одна ingress NetworkPolicy, поэтому Kubernetes по умолчанию разрешает им любой входящий трафик внутри кластера.\n\n**Чем грозит.** Компрометация публичного фронтенда или админки даёт прямой путь к базе с данными клиентов. Изоляция уровня API не работает.\n\n**Что сделать.** Добавить NetworkPolicy db-ingress, разрешающую на поды app: db только трафик от подов app: api на порт 5432. Если у PostgreSQL есть реплики, которым нужна связь друг с другом, добавьте отдельное правило from podSelector app: db: ядро отметило связь shop/db → shop/db как непроверяемую.\n\n```yaml\napiVersion: networking.k8s.io/v1\nkind: NetworkPolicy\nmetadata:\n  name: db-ingress\n  namespace: shop\nspec:\n  podSelector:\n    matchLabels:\n      app: db\n  policyTypes:\n  - Ingress\n  ingress:\n  - from:\n    - podSelector:\n        matchLabels:\n          app: api\n    ports:\n    - protocol: TCP\n      port: 5432\n```\n\n## Общие причины\n\n- P3 и P5 вызваны одним правилом: shop/admin-ingress ingress[1] с ipBlock 0.0.0.0/0 в сочетании с LoadBalancer-сервисом shop/admin. Удаление этого правила закрывает оба нарушения.\n- В namespace shop нет default-deny политики, поэтому любой под без своей NetworkPolicy (как shop/db) открыт всем подам кластера.\n\n## План исправлений\n\n1. Удалить правило ingress[1] (0.0.0.0/0) из NetworkPolicy shop/admin-ingress (закрывает P3, P5)\n2. Ограничить сервис shop/admin через loadBalancerSourceRanges 10.0.99.0/24 или перевести его в ClusterIP с доступом через VPN (закрывает P3, P5)\n3. Добавить NetworkPolicy db-ingress: на app: db только от app: api на порт 5432 (закрывает P2)\n4. Ввести default-deny ingress для namespace shop и перезапустить аудит\n\n## Что доказано\n\n- **P1**: Ни один адрес из интернета не может достучаться до базы shop/db ни на каком порту: сервис db имеет тип ClusterIP и наружу не публикуется. Гарантия держится только на типе сервиса, NetworkPolicy у базы нет, поэтому фикс P2 сделает её надёжнее.\n- **P4**: API shop/api принимает трафик только от веб-фронтенда shop/web: NetworkPolicy api-ingress пропускает лишь поды app: web на порт 3000, интернет и другие поды отсечены.\n\n## Сверка с ядром\n\nРасхождений нет.\n"
+  },
+  "error": null
+ },
+ "links": {
+  "report": "/api/audits/<audit_id>/report",
+  "analysis": "/api/audits/<audit_id>/analysis",
+  "reports": "/api/audits/<audit_id>/reports"
+ }
+}

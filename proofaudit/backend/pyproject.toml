@@ -1,0 +1,48 @@
+[project]
+name = "proofaudit"
+version = "0.1.0"
+description = "Доказательный аудит сетевого доступа Kubernetes: парсер -> Z3 -> отчёт"
+requires-python = ">=3.12"
+dependencies = [
+    "anthropic>=2.16.0",
+    "asyncpg>=0.30",
+    "fastapi[standard]>=0.115",
+    "pydantic-settings>=2.6",
+    "pyyaml>=6.0",
+    "redis>=5.2",
+    "sqlalchemy[asyncio]>=2.0.36",
+    "z3-solver>=4.13",
+]
+
+[tool.ruff]
+line-length = 100
+extend-exclude = ["app/plugins/reference_core.py"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "ASYNC"]
+ignore = ["E501"]  # длинные русские строки сообщений
+
+[tool.mypy]
+strict = true
+plugins = ["pydantic.mypy"]
+
+[[tool.mypy.overrides]]
+module = ["z3", "z3.*", "core_converter_infr2smt", "core_converter_infr2smt.*"]
+ignore_missing_imports = true
+follow_imports = "skip"
+
+[[tool.mypy.overrides]]
+module = ["app.plugins.reference_core", "app.plugins.builtin_parser"]
+ignore_errors = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = [".", "../.."]  # ../.. = Breakthrough/, там ядро core_converter_infr2smt
+
+[dependency-groups]
+dev = [
+    "mypy>=1.13",
+    "pytest>=8.3",
+    "ruff>=0.8",
+    "types-pyyaml>=6.0",
+]

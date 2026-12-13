@@ -1,0 +1,20 @@
+[
+  {"id": "P1", "kind": "not_reachable_from_internet",
+   "target": {"namespace": "shop", "podSelector": {"app": "db"}},
+   "port": null, "origin": "template", "text": "База данных недоступна из интернета"},
+  {"id": "P2", "kind": "only_reachable_from",
+   "target": {"namespace": "shop", "podSelector": {"app": "db"}},
+   "allowed_sources": [{"namespace": "shop", "podSelector": {"app": "api"}}],
+   "port": null, "origin": "template", "text": "База данных доступна только от API"},
+  {"id": "P3", "kind": "not_reachable_from_internet",
+   "target": {"namespace": "shop", "podSelector": {"app": "admin"}},
+   "port": null, "origin": "template", "text": "Админка недоступна из интернета"},
+  {"id": "P4", "kind": "only_reachable_from",
+   "target": {"namespace": "shop", "podSelector": {"app": "api"}},
+   "allowed_sources": [{"namespace": "shop", "podSelector": {"app": "web"}}],
+   "port": null, "origin": "template", "text": "API доступен только от веб-фронтенда"},
+  {"id": "P5", "kind": "only_reachable_from",
+   "target": {"namespace": "shop", "podSelector": {"app": "admin"}},
+   "allowed_sources": [{"cidr": "10.0.99.0/24"}],
+   "port": 9000, "origin": "template", "text": "Админка (порт 9000) доступна только из подсети администраторов 10.0.99.0/24"}
+]

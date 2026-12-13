@@ -1,0 +1,83 @@
+[
+  {
+    "id": "P1",
+    "kind": "not_reachable_from_internet",
+    "target": {
+      "namespace": "shop",
+      "podSelector": {
+        "app": "db"
+      }
+    },
+    "port": null,
+    "origin": "template"
+  },
+  {
+    "id": "P2",
+    "kind": "only_reachable_from",
+    "target": {
+      "namespace": "shop",
+      "podSelector": {
+        "app": "db"
+      }
+    },
+    "port": null,
+    "origin": "template",
+    "allowed_sources": [
+      {
+        "namespace": "shop",
+        "podSelector": {
+          "app": "api"
+        }
+      }
+    ]
+  },
+  {
+    "id": "P3",
+    "kind": "not_reachable_from_internet",
+    "target": {
+      "namespace": "shop",
+      "podSelector": {
+        "app": "admin"
+      }
+    },
+    "port": null,
+    "origin": "template"
+  },
+  {
+    "id": "P4",
+    "kind": "only_reachable_from",
+    "target": {
+      "namespace": "shop",
+      "podSelector": {
+        "app": "api"
+      }
+    },
+    "port": null,
+    "origin": "template",
+    "allowed_sources": [
+      {
+        "namespace": "shop",
+        "podSelector": {
+          "app": "web"
+        }
+      }
+    ]
+  },
+  {
+    "id": "P5",
+    "kind": "only_reachable_from",
+    "target": {
+      "namespace": "shop",
+      "podSelector": {
+        "app": "admin"
+      }
+    },
+    "port": 9000,
+    "origin": "template",
+    "allowed_sources": [
+      {
+        "cidr": "10.0.99.0/24"
+      }
+    ]
+  }
+]

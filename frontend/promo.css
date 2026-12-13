@@ -1,0 +1,95 @@
+/* Вариант «с баннерами». Подключается только в promo.html, styles.css не трогает. */
+
+/* ---------- главный баннер (первый шаг) ---------- */
+.promo-hero { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 40px; align-items: center; margin: 8px 0 44px; padding: 36px 40px; border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--lift);
+  background:
+    radial-gradient(120% 140% at 100% 0%, rgba(61, 220, 132, .10), transparent 55%),
+    linear-gradient(var(--surface), var(--surface)); }
+.promo-copy h2 { margin: 0 0 12px; font-size: 36px; line-height: 1.08; font-weight: 600; letter-spacing: -.03em; text-wrap: balance; }
+.promo-copy > p { margin: 0 0 24px; color: var(--muted); font-size: 16px; line-height: 1.6; max-width: 52ch; text-wrap: pretty; }
+.promo-points { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.promo-points li { display: grid; grid-template-columns: 32px 1fr; gap: 12px; align-items: start; font-size: 14px; color: var(--muted); }
+.promo-points li > .px { width: 32px; height: 32px; padding: 7px; border-radius: 8px; background: var(--accent-soft); border: 1px solid var(--accent-line); color: var(--accent); }
+.promo-points b { display: block; color: var(--text); font-weight: 500; font-size: 15px; }
+
+/* пример отчёта: продаёт результат, а не обещания */
+.promo-report { margin: 0; background: var(--bg); border: 1px solid var(--line-strong); border-radius: 12px; overflow: hidden; box-shadow: 0 24px 60px -24px rgba(0, 0, 0, .8); transform: rotate(.6deg); }
+.promo-report figcaption { display: flex; justify-content: space-between; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--line); font-size: 12px; color: var(--muted); }
+.promo-report figcaption .mono { font-size: 12px; color: var(--text); }
+.promo-report ol { list-style: none; margin: 0; padding: 6px 0; }
+.promo-report li { display: grid; grid-template-columns: 28px 1fr auto; gap: 12px; align-items: center; padding: 11px 16px; }
+.promo-report li + li { border-top: 1px solid var(--line); }
+.pr-mark { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 6px; }
+.pr-ok .pr-mark { color: var(--accent); background: var(--accent-soft); }
+.pr-bad .pr-mark { color: var(--err); background: var(--err-soft); }
+.pr-unk .pr-mark { color: var(--warn); background: var(--warn-soft); }
+.pr-main { display: grid; gap: 2px; min-width: 0; }
+.pr-rule { font-size: 14px; }
+.pr-rule code { font-size: 12.5px; padding: 1px 5px; border-radius: 4px; background: var(--surface-2); border: 1px solid var(--line); }
+.pr-why { font-size: 12.5px; color: var(--muted); }
+.pr-tag { font-size: 12px; font-weight: 500; padding: 2px 8px; border-radius: 4px; border: 1px solid; white-space: nowrap; }
+.pr-ok .pr-tag { color: var(--accent); border-color: var(--accent-line); background: var(--accent-soft); }
+.pr-bad .pr-tag { color: var(--err); border-color: #5a2326; background: var(--err-soft); }
+.pr-unk .pr-tag { color: var(--warn); border-color: #4a3a16; background: var(--warn-soft); }
+.pr-foot { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-top: 1px solid var(--line); font-size: 12px; color: var(--muted); background: var(--surface); }
+.pr-bar { display: flex; gap: 2px; flex: none; }
+.pr-bar i { width: 28px; height: 6px; background: repeating-linear-gradient(90deg, currentColor 0 4px, transparent 4px 6px); }
+.pr-b-ok { color: var(--accent); } .pr-b-bad { color: var(--err); } .pr-b-unk { color: var(--warn); }
+
+/* ---------- карточка в сводке ---------- */
+.promo-side { margin-top: 16px; padding: 18px 20px; border-radius: 12px; border: 1px solid var(--accent-line); background: linear-gradient(180deg, var(--accent-soft), var(--surface) 80%); font-size: 13px; color: var(--muted); line-height: 1.55; }
+.promo-side p { margin: 0; }
+.promo-side .promo-side-t { margin-bottom: 6px; color: var(--text); font-size: 14px; font-weight: 600; }
+.promo-side-ex { display: inline-flex; align-items: center; gap: 6px; margin-top: 12px; padding: 6px 10px; border-radius: 6px; background: var(--bg); border: 1px solid var(--line); color: var(--text); }
+.promo-side-ex code { font-size: 12px; }
+.promo-side-ex .px { color: var(--accent); }
+
+.promo-hero { animation: promo-in .5s var(--ease) both; }
+@keyframes promo-in { from { opacity: .35; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+@media (max-width: 900px) {
+  .promo-hero { grid-template-columns: 1fr; gap: 28px; }
+  .promo-report { transform: none; }
+}
+@media (max-width: 600px) {
+  .promo-hero { padding: 24px 18px; margin-bottom: 28px; }
+  .promo-copy h2 { font-size: 28px; }
+  .promo-report li { grid-template-columns: 28px 1fr; }
+  .pr-tag { grid-column: 2; justify-self: start; }
+}
+@media (max-width: 600px) {
+  .promo-report { display: none; }
+}
+
+/* ---------- компактный баннер: ~170px по высоте вместо ~420 ---------- */
+.promo-hero { grid-template-columns: minmax(0, 1fr) 340px; gap: 28px; padding: 20px 24px; margin: 0 0 28px; border-radius: 12px; }
+.promo-copy h2 { font-size: 22px; line-height: 1.2; letter-spacing: -.02em; margin-bottom: 6px; }
+.promo-copy > p { font-size: 14px; line-height: 1.5; margin-bottom: 14px; max-width: none; }
+.promo-points { display: flex; flex-wrap: wrap; gap: 8px 18px; }
+.promo-points li { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; }
+.promo-points li > .px { width: 22px; height: 22px; padding: 4px; border-radius: 5px; }
+.promo-points li > span { display: contents; }
+.promo-points b { display: inline; font-size: 13px; color: var(--text); }
+.promo-points b ~ * , .promo-points li > span > :not(b) { display: none; }
+.promo-points li > span { font-size: 0; }
+.promo-points li > span b { font-size: 13px; }
+.promo-report { transform: none; box-shadow: 0 12px 32px -16px rgba(0, 0, 0, .8); }
+.promo-report figcaption { padding: 8px 12px; font-size: 11.5px; }
+.promo-report ol { padding: 0; }
+.promo-report li { grid-template-columns: 20px 1fr auto; gap: 10px; padding: 7px 12px; }
+.pr-mark { width: 20px; height: 20px; border-radius: 4px; }
+.pr-mark .px { width: 12px; height: 12px; }
+.pr-why, .pr-foot { display: none; }
+.pr-rule { font-size: 13px; }
+.pr-tag { font-size: 11.5px; padding: 1px 7px; }
+@media (max-width: 900px) {
+  .promo-hero { grid-template-columns: 1fr; gap: 16px; }
+}
+@media (max-width: 600px) {
+  .promo-hero { padding: 16px; margin-bottom: 20px; }
+  .promo-copy h2 { font-size: 20px; }
+  .promo-copy > p { display: none; }
+}
+
+/* пример отчёта убран — баннер в одну колонку */
+.promo-hero { grid-template-columns: 1fr; }
